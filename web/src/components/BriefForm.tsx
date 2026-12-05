@@ -37,6 +37,10 @@ export function BriefForm() {
         body: JSON.stringify(result.data),
       });
       const body = await res.json();
+      if (res.status === 401) {
+        setMessage("Du er ikke længere logget ind. Genindlæs siden og log ind igen.");
+        return;
+      }
       if (!res.ok) {
         setErrors(body.fields ?? {});
         setMessage("Sagen blev ikke oprettet.");

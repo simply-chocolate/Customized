@@ -16,6 +16,26 @@
 .topbar nav {
   display: flex;
   gap: 0.25rem;
+  flex: 1; /* takes the free space, so the user's name and Log ud sit on the right */
+}
+
+.topbar-user {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.logout-button {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  border-color: var(--color-muted);
 }
 
 .topbar nav a {

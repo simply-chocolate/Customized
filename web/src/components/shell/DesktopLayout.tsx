@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from "react-router";
+import { useAuth } from "../../auth/AuthContext.tsx";
+import { LogoutButton } from "./LogoutButton.tsx";
 import { Topbar } from "./Topbar.tsx";
 
 // The tabs in the top bar. A new page = a route in App.tsx + a line here.
@@ -9,6 +11,8 @@ const NAV = [
 
 // The frame around every page: top bar on top, the current page below (<Outlet />).
 export function DesktopLayout() {
+  const { user } = useAuth();
+
   return (
     <>
       <Topbar>
@@ -20,6 +24,8 @@ export function DesktopLayout() {
             </NavLink>
           ))}
         </nav>
+        <span className="topbar-user">{user?.displayName}</span>
+        <LogoutButton />
       </Topbar>
       <main className="content">
         <Outlet />
