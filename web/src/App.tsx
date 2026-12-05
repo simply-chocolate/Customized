@@ -1,22 +1,17 @@
-import { useEffect, useState } from "react";
-import { BriefForm } from "./components/BriefForm.tsx";
+import { Navigate, Route, Routes } from "react-router";
+import { DesktopLayout } from "./components/shell/DesktopLayout.tsx";
+import { HomePage } from "./pages/HomePage.tsx";
+import { NewCasePage } from "./pages/NewCasePage.tsx";
 
+// Which page is shown for which URL. Every page sits inside DesktopLayout (the top bar).
 export function App() {
-  const [status, setStatus] = useState("loading...");
-
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => res.json())
-      .then((data: { status: string }) => setStatus(data.status))
-      .catch(() => setStatus("server not reachable"));
-  }, []);
-
   return (
-    <main>
-      <h1>Custom Branding</h1>
-      <p>Server status: {status}</p>
-      <h2>Ny sag</h2>
-      <BriefForm />
-    </main>
+    <Routes>
+      <Route element={<DesktopLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="ny-sag" element={<NewCasePage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

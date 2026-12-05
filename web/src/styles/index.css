@@ -1,0 +1,27 @@
+/* Global styles. The values are SCP's (SimplyOS's tokens), so the app looks like the company's other tools. */
+:root {
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-text: #1f2430;
+  --color-muted: #667085;
+  --color-border: #e4e7ec;
+  --color-primary: #2456d3;
+  --color-primary-soft: #eef3ff;
+  --space: 0.75rem;
+  --radius: 10px;
+  --radius-pill: 999px;
+
+  font-family: system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+}
+
+.content {
+  padding: calc(var(--space) * 2);
+  max-width: 68rem;
+  margin: 0 auto;
+}
