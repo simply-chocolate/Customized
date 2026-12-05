@@ -20,8 +20,8 @@ const users = new UserService(new UserRepository(db));
 try {
   await runMigrations(db);
 
-  // Checked before the questions (here) and again when creating (in the service), so two runs at
-  // once can't both make an admin.
+  // Checked here so you don't answer the questions for nothing. The real check is in the service,
+  // under a lock, so two runs at once can't both make an admin.
   const admins = await users.activeAdmins();
   if (admins.length > 0) throw new AdminExistsError(admins);
 

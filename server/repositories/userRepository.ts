@@ -27,6 +27,15 @@ export class UserRepository {
       : undefined;
   }
 
+  // Runs `work` in a transaction that holds a Postgres lock. A second caller waits until the first
+  // is done, so "check, then insert" can't interleave. The lock is released at commit/rollback.
+  withAdminLock<T>(work: (users: UserRepository) => Promise<T>): Promise<T> {
+    return this.db.transaction(async (trx) => {
+      await trx.raw("select pg_advisory_xact_lock(hashtext('create_first_admin'))");
+      return await work(new UserRepository(trx));
+    });
+  }
+
   // A deactivated admin doesn't count: they can't log in.
   listActiveAdminUsernames(): Promise<string[]> {
     return this.db("users").where({ role: "admin", is_active: true }).orderBy("username").pluck("username");

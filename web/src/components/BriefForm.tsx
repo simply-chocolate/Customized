@@ -36,18 +36,23 @@ export function BriefForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(result.data),
       });
-      const body = await res.json();
+      // Check the status before reading the body: a 500 from Oak isn't JSON.
       if (res.status === 401) {
         setMessage("Du er ikke længere logget ind. Genindlæs siden og log ind igen.");
         return;
       }
-      if (!res.ok) {
-        setErrors(body.fields ?? {});
+      if (res.status === 400) {
+        setErrors((await res.json()).fields ?? {});
         setMessage("Sagen blev ikke oprettet.");
         return;
       }
+      if (!res.ok) {
+        setMessage("Der skete en fejl på serveren. Sagen blev ikke oprettet.");
+        return;
+      }
+      const created = await res.json();
       setValues(empty);
-      setMessage(`Sag #${body.id} oprettet.`);
+      setMessage(`Sag #${created.id} oprettet.`);
     } catch {
       setMessage("Serveren svarer ikke.");
     }

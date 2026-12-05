@@ -17,8 +17,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [serverError, setServerError] = useState(false);
 
   useEffect(() => {
+    // Only 401 means "not logged in". Any other error (e.g. 500 when the database is down)
+    // is a server problem, so the user isn't sent to a login that can't work anyway.
     fetch("/api/auth/me")
-      .then(async (res) => setUser(res.ok ? await res.json() : null))
+      .then(async (res) => {
+        if (res.ok) setUser(await res.json());
+        else if (res.status === 401) setUser(null);
+        else setServerError(true);
+      })
       .catch(() => setServerError(true));
   }, []);
 
@@ -29,9 +35,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const body = await res.json();
-      if (!res.ok) return body.error ?? "Login mislykkedes";
-      setUser(body);
+      // Check the status before reading the body: a 500 from Oak isn't JSON.
+      if (res.status === 400 || res.status === 401) return (await res.json()).error ?? "Login mislykkedes";
+      if (!res.ok) return "Der skete en fejl på serveren. Prøv igen senere.";
+      setUser(await res.json());
       return null;
     } catch {
       return "Serveren svarer ikke.";
