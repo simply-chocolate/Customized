@@ -1,5 +1,4 @@
 import { Application, Router } from "@oak/oak";
-import { sql } from "drizzle-orm";
 import type { Db } from "./db/client.ts";
 import { CaseRepository } from "./repositories/caseRepository.ts";
 import { createCaseRouter } from "./routes/caseRoutes.ts";
@@ -16,7 +15,7 @@ export function createApp({ db }: AppDeps): Application {
 
   router.get("/api/health", async (ctx) => {
     try {
-      await db.execute(sql`select 1`);
+      await db.raw("select 1");
       ctx.response.body = { status: "ok", database: "ok" };
     } catch {
       ctx.response.status = 503;
