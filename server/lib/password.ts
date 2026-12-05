@@ -34,3 +34,11 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   // timingSafeEqual: comparing takes the same time whether the first or last byte differs.
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
+
+// Checked against when the username doesn't exist, so a failed login takes the same time
+// either way and the response time doesn't reveal which usernames are real.
+let dummyHash: Promise<string> | undefined;
+export function getDummyHash(): Promise<string> {
+  dummyHash ??= hashPassword(crypto.randomUUID());
+  return dummyHash;
+}

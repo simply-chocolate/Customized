@@ -16,6 +16,20 @@ export const passwordSchema = z
   .min(8, "Adgangskoden skal være mindst 8 tegn")
   .max(200, "Adgangskoden må højst være 200 tegn");
 
+// Looser than the rules above on purpose (like SCP): login must accept whatever was valid when the
+// account was created, even if the rules are tightened later.
+export const loginSchema = z.object({
+  username: z.string({ message: "Brugernavn mangler" }).trim().min(1, "Brugernavn mangler"),
+  password: z.string({ message: "Adgangskode mangler" }).min(1, "Adgangskode mangler"),
+});
+
+// The logged-in user, as GET /api/auth/me and login return it.
+export interface CurrentUser {
+  id: number;
+  displayName: string;
+  role: Role;
+}
+
 export const displayNameSchema = z
   .string({ message: "Navn mangler" })
   .trim()
