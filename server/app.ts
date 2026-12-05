@@ -1,6 +1,9 @@
 import { Application, Router } from "@oak/oak";
 import { sql } from "drizzle-orm";
 import type { Db } from "./db/client.ts";
+import { CaseRepository } from "./repositories/caseRepository.ts";
+import { createCaseRouter } from "./routes/caseRoutes.ts";
+import { CaseService } from "./services/caseService.ts";
 
 // Everything the app needs from outside is passed in here, so tests can pass in something else.
 export interface AppDeps {
@@ -21,8 +24,14 @@ export function createApp({ db }: AppDeps): Application {
     }
   });
 
+  // Wiring: repository → service → routes (what Spring's @Autowired does for you).
+  const caseService = new CaseService(new CaseRepository(db));
+  const caseRouter = createCaseRouter(caseService);
+
   const app = new Application();
-  app.use(router.routes());
-  app.use(router.allowedMethods());
+  for (const r of [router, caseRouter]) {
+    app.use(r.routes());
+    app.use(r.allowedMethods());
+  }
   return app;
 }
