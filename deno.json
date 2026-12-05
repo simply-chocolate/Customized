@@ -5,6 +5,7 @@
     "dev": "deno run --allow-net --allow-env --allow-read --env-file --watch server/main.ts",
     "web": "deno run -A npm:vite --config ./web/vite.config.ts",
     "db": "docker compose -f ./deploy/docker-compose.dev.yml up -d --wait",
+    "create-admin": "deno run --allow-net --allow-env --allow-read --env-file server/scripts/createAdmin.ts",
     "db:rollback": "deno run --allow-net --allow-env --allow-read --env-file server/db/migrate.ts --rollback"
   },
   "imports": {
