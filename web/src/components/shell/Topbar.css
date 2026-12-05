@@ -1,0 +1,57 @@
+/* Like SCP's top bar: name on the left, tabs as pills, the active tab in the primary colour. */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+  padding: 0.6rem calc(var(--space) * 2);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 0.25rem;
+  flex: 1; /* takes the free space, so the user's name and Log ud sit on the right */
+}
+
+.topbar-user {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.logout-button {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  border-color: var(--color-muted);
+}
+
+.topbar nav a {
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.topbar nav a:hover {
+  color: var(--color-text);
+}
+
+.topbar nav a.active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}

@@ -1,0 +1,19 @@
+# Local development database. The app runs on the host with `deno task dev`.
+# Start with `deno task db`.
+name: customized-dev
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: customized
+      POSTGRES_USER: customized
+      POSTGRES_PASSWORD: customized # local only
+    ports:
+      # Only reachable from this machine. 5435, so it doesn't clash with SimplyOS's dev database (5434).
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
