@@ -45,9 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  // A full page load to /login (not setUser(null) + navigate), so nothing from the last user is kept:
+  // neither their data in memory nor the page they were on, which the next user would be sent back to.
   async function logout(): Promise<void> {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    setUser(null);
+    location.replace("/login");
   }
 
   return <AuthContext.Provider value={{ user, serverError, login, logout }}>{children}</AuthContext.Provider>;
