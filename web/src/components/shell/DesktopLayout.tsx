@@ -10,6 +10,7 @@ import { Topbar } from "./Topbar.tsx";
 const NAV: { to: string; label: string; permission?: Permission }[] = [
   { to: "/", label: "Forside" },
   { to: "/ny-sag", label: "Ny sag", permission: "cases.create" },
+  { to: "/brugere", label: "Brugere", permission: "users.manage" },
 ];
 
 // The frame around every page: top bar on top, the current page below (<Outlet />).

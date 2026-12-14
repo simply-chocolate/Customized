@@ -26,6 +26,11 @@ export class SessionRepository {
     await this.db("sessions").where({ token_hash: tokenHash }).delete();
   }
 
+  // Logs the user out everywhere (after a new password, or when deactivated).
+  async deleteForUser(userId: number): Promise<void> {
+    await this.db("sessions").where({ user_id: userId }).delete();
+  }
+
   async deleteExpired(): Promise<void> {
     await this.db("sessions").where("expires_at", "<=", this.db.fn.now()).delete();
   }

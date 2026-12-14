@@ -1,6 +1,7 @@
 import { displayNameSchema, passwordSchema, usernameSchema } from "../../shared/user.ts";
 import { createDb } from "../db/client.ts";
 import { runMigrations } from "../db/migrate.ts";
+import { SessionRepository } from "../repositories/sessionRepository.ts";
 import { UserRepository } from "../repositories/userRepository.ts";
 import { AdminExistsError, UserService } from "../services/userService.ts";
 
@@ -15,7 +16,7 @@ function ask(question: string): string {
 }
 
 const db = createDb(Deno.env.get("DATABASE_URL")!);
-const users = new UserService(new UserRepository(db));
+const users = new UserService(new UserRepository(db), new SessionRepository(db));
 
 try {
   await runMigrations(db);
