@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext.tsx";
+import { Field } from "../components/ui/Field.tsx";
 import "./LoginPage.css";
 
 export function LoginPage() {
@@ -28,22 +29,14 @@ export function LoginPage() {
     <main className="login-page">
       <form className="login-card" onSubmit={handleSubmit}>
         <h1>Custom Branding</h1>
-        <label>
-          Brugernavn
+        <Field label="Brugernavn">
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
-        </label>
-        <label>
-          Adgangskode
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </label>
-        {error && <p className="login-error">{error}</p>}
-        <button type="submit" disabled={pending}>{pending ? "Logger ind…" : "Log ind"}</button>
+        </Field>
+        <Field label="Adgangskode">
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        </Field>
+        {error && <p className="form-error">{error}</p>}
+        <button type="submit" className="button" disabled={pending}>{pending ? "Logger ind…" : "Log ind"}</button>
       </form>
     </main>
   );

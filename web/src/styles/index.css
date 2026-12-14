@@ -25,3 +25,107 @@ body {
   max-width: 68rem;
   margin: 0 auto;
 }
+
+/* Shared by every page's forms and buttons (like SCP's). */
+:root {
+  --color-neutral-soft: #f2f4f7;
+  --color-success: #067647;
+  --color-success-soft: #ecfdf3;
+  --color-danger: #c01048;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.button,
+.button-secondary,
+.icon-button {
+  padding: 0.45rem 0.95rem;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button {
+  border: none;
+  background: var(--color-primary);
+  color: white;
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.button-secondary,
+.icon-button {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button-secondary:hover,
+.icon-button:hover {
+  border-color: var(--color-muted);
+}
+
+.icon-button {
+  padding: 0.35rem 0.6rem;
+  line-height: 1;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  max-width: 28rem; /* so the fields aren't stretched across the page */
+}
+
+.form p,
+.form-error {
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+
+.field input,
+.field select {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.field-error,
+.form-error {
+  color: var(--color-danger);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+}

@@ -1,11 +1,14 @@
 import { type FormEvent, useState } from "react";
 import { z } from "zod";
 import { briefSchema } from "../../../shared/brief.ts";
+import { createCase } from "../api/cases.ts";
+import { ApiError } from "../api/client.ts";
+import { Field } from "./ui/Field.tsx";
 
 const empty = { customerName: "", product: "", quantity: "", packaging: "", deliveryDate: "" };
-type Field = keyof typeof empty;
+type FieldName = keyof typeof empty;
 
-const fields: { name: Field; label: string; type: string }[] = [
+const fields: { name: FieldName; label: string; type: string }[] = [
   { name: "customerName", label: "Kunde", type: "text" },
   { name: "product", label: "Produkt", type: "text" },
   { name: "quantity", label: "Antal", type: "number" },
@@ -15,7 +18,7 @@ const fields: { name: Field; label: string; type: string }[] = [
 
 export function BriefForm() {
   const [values, setValues] = useState(empty);
-  const [errors, setErrors] = useState<Partial<Record<Field, string[]>>>({});
+  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [message, setMessage] = useState("");
 
   async function handleSubmit(event: FormEvent) {
@@ -31,48 +34,26 @@ export function BriefForm() {
     setErrors({});
 
     try {
-      const res = await fetch("/api/cases", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.data),
-      });
-      // Check the status before reading the body: a 500 from Oak isn't JSON.
-      if (res.status === 401) {
-        setMessage("Du er ikke længere logget ind. Genindlæs siden og log ind igen.");
-        return;
-      }
-      if (res.status === 400) {
-        setErrors((await res.json()).fields ?? {});
-        setMessage("Sagen blev ikke oprettet.");
-        return;
-      }
-      if (!res.ok) {
-        setMessage("Der skete en fejl på serveren. Sagen blev ikke oprettet.");
-        return;
-      }
-      const created = await res.json();
+      const created = await createCase(result.data);
       setValues(empty);
       setMessage(`Sag #${created.id} oprettet.`);
-    } catch {
-      setMessage("Serveren svarer ikke.");
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      setErrors(error.fields);
+      setMessage(`Sagen blev ikke oprettet: ${error.message}`);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form className="form" onSubmit={handleSubmit} noValidate>
       {fields.map((f) => (
-        <label key={f.name} style={{ display: "block", marginBottom: 12 }}>
-          {f.label}
-          <br />
-          <input
-            type={f.type}
-            value={values[f.name]}
-            onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
-          />
-          {errors[f.name] && <div style={{ color: "crimson" }}>{errors[f.name]![0]}</div>}
-        </label>
+        <Field key={f.name} label={f.label} error={errors[f.name]}>
+          <input type={f.type} value={values[f.name]} onChange={(e) => setValues({ ...values, [f.name]: e.target.value })} />
+        </Field>
       ))}
-      <button type="submit">Opret sag</button>
+      <div className="form-actions">
+        <button type="submit" className="button">Opret sag</button>
+      </div>
       {message && <p>{message}</p>}
     </form>
   );

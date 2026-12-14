@@ -1,4 +1,4 @@
-import type { CurrentUser } from "../../shared/user.ts";
+import type { Role } from "../../shared/roles.ts";
 import type { Db } from "../db/client.ts";
 
 // Repository layer: the only place that talks to the sessions table.
@@ -11,7 +11,7 @@ export class SessionRepository {
 
   // The user behind a session, only if it hasn't expired and the user is still active,
   // so deactivating a user locks them out on their very next request.
-  async findActiveUser(tokenHash: string): Promise<CurrentUser | undefined> {
+  async findActiveUser(tokenHash: string): Promise<{ id: number; displayName: string; role: Role } | undefined> {
     const row = await this.db("sessions")
       .join("users", "users.id", "sessions.user_id")
       .select("users.id", "users.display_name", "users.role")
@@ -24,6 +24,11 @@ export class SessionRepository {
 
   async delete(tokenHash: string): Promise<void> {
     await this.db("sessions").where({ token_hash: tokenHash }).delete();
+  }
+
+  // Logs the user out everywhere (after a new password, or when deactivated).
+  async deleteForUser(userId: number): Promise<void> {
+    await this.db("sessions").where({ user_id: userId }).delete();
   }
 
   async deleteExpired(): Promise<void> {
