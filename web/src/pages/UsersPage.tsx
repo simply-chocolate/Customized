@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { UserSummary } from "../../../shared/user.ts";
-import { ApiError, fetchUsers } from "../api/users.ts";
+import { ApiError } from "../api/client.ts";
+import { fetchUsers } from "../api/users.ts";
 import { useAuth } from "../auth/AuthContext.tsx";
 import { Modal } from "../components/ui/Modal.tsx";
 import { ResetPasswordForm } from "../components/users/ResetPasswordForm.tsx";

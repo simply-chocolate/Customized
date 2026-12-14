@@ -1,8 +1,10 @@
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { z } from "zod";
 import { ROLE_LABELS, type Role, ROLES } from "../../../../shared/roles.ts";
 import { createUserSchema, updateUserSchema, type UserSummary } from "../../../../shared/user.ts";
-import { ApiError, createUser, updateUser } from "../../api/users.ts";
+import { ApiError } from "../../api/client.ts";
+import { createUser, updateUser } from "../../api/users.ts";
+import { Field } from "../ui/Field.tsx";
 
 interface Props {
   user?: UserSummary; // omitted when creating a new user
@@ -89,17 +91,5 @@ export function UserForm({ user, isSelf, onSaved, onCancel }: Props) {
         <button type="button" className="button-secondary" onClick={onCancel}>Annullér</button>
       </div>
     </form>
-  );
-}
-
-// A label with its input, a hint and the first error.
-export function Field({ label, error, hint, children }: { label: string; error?: string[]; hint?: string; children: ReactNode }) {
-  return (
-    <label className="field">
-      {label}
-      {children}
-      {hint && <span className="hint">{hint}</span>}
-      {error && <span className="field-error">{error[0]}</span>}
-    </label>
   );
 }

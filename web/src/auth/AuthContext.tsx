@@ -1,5 +1,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import type { CurrentUser } from "../../../shared/user.ts";
+import * as api from "../api/auth.ts";
+import { ApiError } from "../api/client.ts";
 
 interface Auth {
   user: CurrentUser | null | undefined; // undefined: still asking the server. null: not logged in.
@@ -19,36 +21,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Only 401 means "not logged in". Any other error (e.g. 500 when the database is down)
     // is a server problem, so the user isn't sent to a login that can't work anyway.
-    fetch("/api/auth/me")
-      .then(async (res) => {
-        if (res.ok) setUser(await res.json());
-        else if (res.status === 401) setUser(null);
-        else setServerError(true);
-      })
-      .catch(() => setServerError(true));
+    api.fetchMe()
+      .then(setUser)
+      .catch((error) => (error instanceof ApiError && error.status === 401 ? setUser(null) : setServerError(true)));
   }, []);
 
   async function login(username: string, password: string): Promise<string | null> {
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-      // Check the status before reading the body: a 500 from Oak isn't JSON.
-      if (res.status === 400 || res.status === 401) return (await res.json()).error ?? "Login mislykkedes";
-      if (!res.ok) return "Der skete en fejl på serveren. Prøv igen senere.";
-      setUser(await res.json());
+      setUser(await api.login(username, password));
       return null;
-    } catch {
-      return "Serveren svarer ikke.";
+    } catch (error) {
+      if (error instanceof ApiError) return error.message;
+      throw error;
     }
   }
 
   // A full page load to /login (not setUser(null) + navigate), so nothing from the last user is kept:
   // neither their data in memory nor the page they were on, which the next user would be sent back to.
   async function logout(): Promise<void> {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    await api.logout().catch(() => {}); // logged out on the server or not, the page goes to /login
     location.replace("/login");
   }
 

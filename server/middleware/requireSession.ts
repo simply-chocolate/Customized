@@ -1,5 +1,6 @@
 import type { Middleware } from "@oak/oak";
 import type { CurrentUser } from "../../shared/user.ts";
+import { AppError } from "../lib/errors.ts";
 import { SESSION_COOKIE } from "../lib/sessionToken.ts";
 import type { AuthService } from "../services/authService.ts";
 
@@ -14,11 +15,7 @@ export function createRequireSession(auth: AuthService): Middleware<AppState> {
   return async (ctx, next) => {
     const token = await ctx.cookies.get(SESSION_COOKIE);
     const user = token ? await auth.userForToken(token) : undefined;
-    if (!user) {
-      ctx.response.status = 401;
-      ctx.response.body = { error: "Du er ikke logget ind" };
-      return;
-    }
+    if (!user) throw new AppError("unauthorized", "Du er ikke logget ind");
     ctx.state.user = user;
     await next();
   };

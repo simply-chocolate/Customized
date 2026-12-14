@@ -88,9 +88,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: var(--space);
+  max-width: 28rem; /* so the fields aren't stretched across the page */
 }
 
-.form p {
+.form p,
+.form-error {
   margin: 0;
 }
 

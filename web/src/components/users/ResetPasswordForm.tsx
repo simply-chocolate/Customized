@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from "react";
 import { z } from "zod";
 import { resetPasswordSchema, type UserSummary } from "../../../../shared/user.ts";
-import { ApiError, resetPassword } from "../../api/users.ts";
-import { Field } from "./UserForm.tsx";
+import { ApiError } from "../../api/client.ts";
+import { resetPassword } from "../../api/users.ts";
+import { Field } from "../ui/Field.tsx";
 
 interface Props {
   user: UserSummary;
