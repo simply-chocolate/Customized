@@ -1,6 +1,7 @@
 import { type Middleware, Router } from "@oak/oak";
 import { z } from "zod";
 import { briefSchema } from "../../shared/brief.ts";
+import { requirePermission } from "../middleware/requirePermission.ts";
 import type { AppState } from "../middleware/requireSession.ts";
 import type { CaseService } from "../services/caseService.ts";
 
@@ -8,7 +9,8 @@ import type { CaseService } from "../services/caseService.ts";
 export function createCaseRouter(service: CaseService, requireSession: Middleware<AppState>): Router<AppState> {
   const router = new Router<AppState>();
 
-  router.post("/api/cases", requireSession, async (ctx) => {
+  // Logged in (requireSession) and allowed to create cases (sellers and the admin).
+  router.post("/api/cases", requireSession, requirePermission("cases.create"), async (ctx) => {
     const body = await ctx.request.body.json().catch(() => null);
     const result = briefSchema.safeParse(body);
     if (!result.success) {

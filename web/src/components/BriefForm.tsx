@@ -41,6 +41,10 @@ export function BriefForm() {
         setMessage("Du er ikke længere logget ind. Genindlæs siden og log ind igen.");
         return;
       }
+      if (res.status === 403) {
+        setMessage("Du har ikke adgang til at oprette sager.");
+        return;
+      }
       if (res.status === 400) {
         setErrors((await res.json()).fields ?? {});
         setMessage("Sagen blev ikke oprettet.");

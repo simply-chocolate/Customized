@@ -1,4 +1,4 @@
-import type { Role } from "../../shared/user.ts";
+import type { Role } from "../../shared/roles.ts";
 import type { Db } from "../db/client.ts";
 
 // Repository layer: the only place that talks to the users table.
